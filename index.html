@@ -1,1 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kick Synth</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #181b22;
+      --panel2: #20242d;
+      --text: #e7e9ee;
+      --muted: #a7adbb;
+      --accent: #decc02;
+      --accent2: #decc02;
+      --grid: rgba(255,255,255,0.08);
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1c2130 0, var(--bg) 55%);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      padding: 22px 24px 10px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 950px;
+    }
+
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 24px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .module {
+      background: var(--panel2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .patch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .patch-grid .module {
+      margin-bottom: 0;
+    }
+
+    .module-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 9px;
+      color: #dbeafe;
+      font-weight: 700;
+    }
+
+    .module-title small {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .control {
+      display: grid;
+      grid-template-columns: 140px 1fr 70px;
+      gap: 10px;
+      align-items: center;
+      margin: 8px 0;
+    }
+
+    .control label {
+      color: #d4d8e2;
+    }
+
+    .control output {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    select, button {
+      background: #0f1218;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      border-color: rgba(222,204,2,0.70);
+      background: #111827;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row button { flex: 1; min-width: 120px; }
+
+    .signal {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      color: var(--muted);
+      margin: 10px 0 2px;
+      font-size: 13px;
+    }
+
+    .chip {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.045);
+      border-radius: 999px;
+      padding: 4px 8px;
+      color: #e2e8f0;
+    }
+
+    .arrow { color: #64748b; }
+
+    .plots {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 14px;
+    }
+
+    canvas {
+      width: 100%;
+      display: block;
+      background: #0f1218;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+    }
+
+    #waveCanvas { height: 620px; }
+    #envCanvas { height: 500px; }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 7px;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 12px;
+      height: 3px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+      background: var(--accent);
+    }
+
+    .legend .pink::before { background: var(--accent2); }
+    .legend .dash::before {
+      background: repeating-linear-gradient(90deg, #64748b 0 4px, transparent 4px 7px);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 8px 0 0;
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 8px;
+      min-width: 0;
+    }
+
+    .metric b {
+      display: block;
+      color: #f8fafc;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #e2e8f0;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kick Synth</h1>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Patch</h2>
+
+      <div class="signal">
+        <span class="chip">Pitch ADSR</span><span class="arrow">→</span>
+        <span class="chip">VCO</span><span class="arrow">→</span>
+        <span class="chip">Saturator</span><span class="arrow">→</span>
+        <span class="chip">VCA</span><span class="arrow">←</span>
+        <span class="chip">Amp ADSR</span>
+      </div>
+
+      <div class="patch-grid">
+      <div class="module">
+        <div class="module-title">VCO <small>sound source</small></div>
+        <div class="control">
+          <label for="waveform">Wave</label>
+          <select id="waveform">
+            <option value="sine" selected>sine</option>
+            <option value="triangle">triangle</option>
+            <option value="square">square</option>
+            <option value="sawtooth">sawtooth</option>
+          </select>
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="baseFreq">Base freq</label>
+          <input id="baseFreq" type="range" min="25" max="80" step="1" value="34">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="clickLevel">Click</label>
+          <input id="clickLevel" type="range" min="0" max="0.45" step="0.01" value="0">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="drive">Drive</label>
+          <input id="drive" type="range" min="0" max="1" step="0.01" value="0.18">
+          <output></output>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">Pitch ADSR <small>VCO modulation voltage</small></div>
+        <div class="control">
+          <label for="pitchAmt">Amount</label>
+          <input id="pitchAmt" type="range" min="0" max="96" step="1" value="31">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="pA">Attack</label>
+          <input id="pA" type="range" min="0" max="40" step="1" value="0">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="pD">Decay</label>
+          <input id="pD" type="range" min="10" max="350" step="1" value="31">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="pS">Sustain</label>
+          <input id="pS" type="range" min="0" max="1" step="0.01" value="0">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="pR">Release</label>
+          <input id="pR" type="range" min="5" max="350" step="1" value="30">
+          <output></output>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">Amp ADSR <small>VCA control voltage</small></div>
+        <div class="control">
+          <label for="aA">Attack</label>
+          <input id="aA" type="range" min="0" max="40" step="1" value="1">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="aD">Decay</label>
+          <input id="aD" type="range" min="20" max="900" step="1" value="614">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="aS">Sustain</label>
+          <input id="aS" type="range" min="0" max="1" step="0.01" value="0">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="aR">Release</label>
+          <input id="aR" type="range" min="5" max="700" step="1" value="5">
+          <output></output>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">Output <small>monitor</small></div>
+        <div class="control">
+          <label for="duration">Gate</label>
+          <input id="duration" type="range" min="30" max="1000" step="1" value="1000">
+          <output></output>
+        </div>
+        <div class="control">
+          <label for="gain">Gain</label>
+          <input id="gain" type="range" min="0" max="0.9" step="0.01" value="0.55">
+          <output></output>
+        </div>
+        <div class="row">
+          <button id="playBtn">Play kick</button>
+          <button id="randomBtn">Randomize useful kick</button>
+          <button id="renderBtn">Re-render plots</button>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="panel plots">
+      <div>
+        <h2>Waveform</h2>
+        <canvas id="waveCanvas" width="1500" height="700"></canvas>
+        <div class="legend">
+          <span>Waveform</span>
+          <span class="pink">Semitone crossings</span>
+        </div>
+        <div class="readout">
+          <div class="metric"><b>Peak</b><span id="peakMetric">—</span></div>
+          <div class="metric"><b>RMS</b><span id="rmsMetric">—</span></div>
+          <div class="metric"><b>Body length</b><span id="bodyMetric">—</span></div>
+          <div class="metric"><b>Pitch drop</b><span id="dropMetric">—</span></div>
+        </div>
+      </div>
+
+      <div>
+        <h2>ADSR Voltages</h2>
+        <canvas id="envCanvas" width="1500" height="560"></canvas>
+        <div class="legend">
+          <span>Amplitude ADSR / VCA CV</span>
+          <span class="pink">Pitch ADSR / VCO CV</span>
+          <span class="dash">Gate, A/D/S/R boundaries</span>
+        </div>
+      </div>
+
+      
+    </section>
+  </main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  const controls = {
+    waveform: $("waveform"),
+    baseFreq: $("baseFreq"),
+    clickLevel: $("clickLevel"),
+    drive: $("drive"),
+    pitchAmt: $("pitchAmt"),
+    pA: $("pA"),
+    pD: $("pD"),
+    pS: $("pS"),
+    pR: $("pR"),
+    aA: $("aA"),
+    aD: $("aD"),
+    aS: $("aS"),
+    aR: $("aR"),
+    duration: $("duration"),
+    gain: $("gain")
+  };
+
+  let audioCtx = null;
+  const ENV_MAX_VOLTAGE = 5;
+
+  function getPatch(overrides = {}) {
+    const num = (key) => Number(controls[key].value);
+    return {
+      waveform: controls.waveform.value,
+      baseFreq: num("baseFreq"),
+      clickLevel: num("clickLevel"),
+      drive: num("drive"),
+      pitchAmt: num("pitchAmt"),
+      pA: num("pA") / 1000,
+      pD: num("pD") / 1000,
+      pS: num("pS"),
+      pR: num("pR") / 1000,
+      aA: num("aA") / 1000,
+      aD: num("aD") / 1000,
+      aS: num("aS"),
+      aR: num("aR") / 1000,
+      duration: num("duration") / 1000,
+      gain: num("gain"),
+      ...overrides
+    };
+  }
+
+  function formatControl(key, value) {
+    if (key === "waveform") return "";
+    if (["baseFreq"].includes(key)) return `${Number(value).toFixed(0)} Hz`;
+    if (["clickLevel", "drive", "gain", "pS", "aS"].includes(key)) return Number(value).toFixed(2);
+    if (key === "pitchAmt") return `${Number(value).toFixed(0)} st`;
+    return `${Number(value).toFixed(0)} ms`;
+  }
+
+  function updateLabels() {
+    document.querySelectorAll(".control").forEach(row => {
+      const input = row.querySelector("input, select");
+      const out = row.querySelector("output");
+      if (!input || !out) return;
+      out.value = formatControl(input.id, input.value);
+    });
+  }
+
+  function adsrValue(t, A, D, S, R, gate) {
+    const eps = 1e-9;
+    A = Math.max(A, eps);
+    D = Math.max(D, eps);
+    R = Math.max(R, eps);
+
+    if (t < 0) return 0;
+    if (t < A) return t / A;
+    if (t < A + D) {
+      const u = (t - A) / D;
+      return 1 + (S - 1) * easeOutExp(u);
+    }
+    if (t < gate) return S;
+
+    const releaseStart = gate;
+    const startVal = adsrValue(Math.min(releaseStart, gate - 1e-6), A, D, S, R, 999);
+    const u = (t - releaseStart) / R;
+    if (u >= 1) return 0;
+    return startVal * (1 - easeOutExp(u));
+  }
+
+  function easeOutExp(u) {
+    u = Math.min(1, Math.max(0, u));
+    return 1 - Math.pow(2, -8 * u);
+  }
+
+  function oscSample(phase, type) {
+    const p = phase / (2 * Math.PI);
+    const frac = p - Math.floor(p);
+    switch (type) {
+      case "square": return frac < 0.5 ? 1 : -1;
+      case "sawtooth": return 2 * frac - 1;
+      case "triangle": return 1 - 4 * Math.abs(frac - 0.5);
+      default: return Math.sin(phase);
+    }
+  }
+
+  function saturate(x, drive) {
+    const amount = 1 + drive * 18;
+    return Math.tanh(x * amount) / Math.tanh(amount);
+  }
+
+  function simulateKick(patch, seconds = 1.25, sampleRate = 44100) {
+    const n = Math.floor(seconds * sampleRate);
+    const data = new Float32Array(n);
+    const ampEnv = new Float32Array(n);
+    const pitchEnv = new Float32Array(n);
+    const freqTrace = new Float32Array(n);
+    let phase = 0;
+
+    for (let i = 0; i < n; i++) {
+      const t = i / sampleRate;
+
+      const aEnv = adsrValue(t, patch.aA, patch.aD, patch.aS, patch.aR, patch.duration);
+      const pEnv = adsrValue(t, patch.pA, patch.pD, patch.pS, patch.pR, patch.duration);
+
+      const semis = patch.pitchAmt * pEnv;
+      const f = Math.max(12, Math.min(1500, patch.baseFreq * Math.pow(2, semis / 12)));
+      phase += 2 * Math.PI * f / sampleRate;
+
+      let x = oscSample(phase, patch.waveform);
+
+      const clickTime = 0.006;
+      if (t < clickTime) {
+        const clickEnv = 1 - t / clickTime;
+        const click = (Math.random() * 2 - 1) * clickEnv * patch.clickLevel;
+        x = x * (1 - patch.clickLevel) + click;
+      }
+
+      x = saturate(x, patch.drive);
+      data[i] = x * aEnv * patch.gain;
+      ampEnv[i] = aEnv;
+      pitchEnv[i] = pEnv;
+      freqTrace[i] = f;
+    }
+
+    return { data, ampEnv, pitchEnv, freqTrace, sampleRate };
+  }
+
+  function metrics(sim, patch) {
+    const data = sim.data;
+    let peak = 0, sumSq = 0;
+    for (const x of data) {
+      const ax = Math.abs(x);
+      if (ax > peak) peak = ax;
+      sumSq += x * x;
+    }
+    const rms = Math.sqrt(sumSq / data.length);
+
+    let lastAudible = 0;
+    const threshold = Math.max(0.002, peak * 0.08);
+    for (let i = 0; i < data.length; i++) {
+      if (Math.abs(data[i]) > threshold) lastAudible = i;
+    }
+    const bodyLength = lastAudible / sim.sampleRate;
+
+    const first30 = sim.freqTrace.slice(0, Math.floor(0.03 * sim.sampleRate));
+    const drop = Math.max(...first30) - patch.baseFreq;
+
+    return { peak, rms, bodyLength, drop };
+  }
+
+  function drawGrid(ctx, w, h, pad, xLabel, yLabel) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#0f1218";
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 8; i++) {
+      const x = pad.l + i * (w - pad.l - pad.r) / 8;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t);
+      ctx.lineTo(x, h - pad.b);
+      ctx.stroke();
+    }
+    for (let i = 0; i <= 6; i++) {
+      const y = pad.t + i * (h - pad.t - pad.b) / 6;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(w - pad.r, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "rgba(255,255,255,0.38)";
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, h - pad.b);
+    ctx.lineTo(w - pad.r, h - pad.b);
+    ctx.stroke();
+
+    ctx.fillStyle = "#a7adbb";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText(xLabel, pad.l, h - 12);
+
+    ctx.save();
+    ctx.translate(14, h - pad.b);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(yLabel, 0, 0);
+    ctx.restore();
+  }
+
+  function drawWaveform(sim, patch) {
+    const canvas = $("waveCanvas");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    const pad = { l: 70, r: 70, t: 42, b: 58 };
+
+    const traceEnd = Math.max(
+      patch.duration + patch.aR,
+      patch.duration + patch.pR,
+      patch.aA + patch.aD + patch.aR,
+      0.25
+    ) + 0.04;
+
+    const maxIndex = Math.min(sim.data.length - 1, Math.floor(traceEnd * sim.sampleRate));
+
+    drawGrid(ctx, w, h, pad, "time (ms)", "amplitude / pitch");
+
+    const midY = pad.t + (h - pad.t - pad.b) / 2;
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, midY);
+    ctx.lineTo(w - pad.r, midY);
+    ctx.stroke();
+
+    const xFromTime = (t) => pad.l + t / traceEnd * (w - pad.l - pad.r);
+    const yFromAmp = (a) => pad.t + (1 - (a + 1) / 2) * (h - pad.t - pad.b);
+
+    // Pitch Y axis uses log2 frequency so every semitone is equally spaced.
+    const minMax = pitchRangeInTrace(sim.freqTrace, maxIndex);
+    const notes = notesInRange(minMax.minF, minMax.maxF);
+    const minNoteFreq = notes.length ? notes[0].freq : minMax.minF;
+    const maxNoteFreq = notes.length ? notes[notes.length - 1].freq : minMax.maxF;
+    const logMin = Math.log2(minNoteFreq);
+    const logMax = Math.log2(maxNoteFreq);
+    const yFromFreq = (f) => {
+      const u = (Math.log2(f) - logMin) / Math.max(1e-9, logMax - logMin);
+      return h - pad.b - u * (h - pad.t - pad.b);
+    };
+
+    // Draw horizontal semitone guides on the pitch axis.
+    ctx.font = "11px system-ui, sans-serif";
+    for (const note of notes) {
+      const py = yFromFreq(note.freq);
+      ctx.strokeStyle = note.name.startsWith("C") || note.name.startsWith("F")
+        ? "rgba(255,255,255,0.12)"
+        : "rgba(255,255,255,0.055)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, py);
+      ctx.lineTo(w - pad.r, py);
+      ctx.stroke();
+
+      if (note.name.startsWith("C") || note.name.startsWith("F")) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(note.name, w - pad.r + 8, py + 4);
+      }
+    }
+
+    // Waveform, intentionally drawn as the background signal.
+    const data = sim.data;
+    const visibleSamples = maxIndex + 1;
+    const samplesPerPixel = Math.max(1, Math.floor(visibleSamples / (w - pad.l - pad.r)));
+
+    ctx.strokeStyle = "rgba(222,204,2,0.48)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+
+    for (let x = 0; x < w - pad.l - pad.r; x++) {
+      const start = x * samplesPerPixel;
+      const end = Math.min(visibleSamples, start + samplesPerPixel);
+      let min = 1, max = -1;
+      for (let i = start; i < end; i++) {
+        if (data[i] < min) min = data[i];
+        if (data[i] > max) max = data[i];
+      }
+      const px = pad.l + x;
+      const y1 = yFromAmp(max);
+      const y2 = yFromAmp(min);
+      if (x === 0) ctx.moveTo(px, y1);
+      ctx.lineTo(px, y1);
+      ctx.lineTo(px, y2);
+    }
+    ctx.stroke();
+
+    // Compute semitone crossings. Their y position now follows pitch, not waveform amplitude.
+    const crossings = findNoteCrossings(sim.freqTrace, sim.sampleRate, notes, maxIndex).map(c => ({
+      ...c,
+      x: xFromTime(c.time),
+      y: yFromFreq(c.freq)
+    }));
+
+    // Connect the note-crossing points with linear line segments.
+    if (crossings.length > 1) {
+      ctx.strokeStyle = "rgba(222,204,2,0.95)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      crossings.forEach((c, i) => {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.stroke();
+    }
+
+    // Draw point markers and labels. Labels are staggered horizontally/vertically to reduce overlap.
+    ctx.font = "12px system-ui, sans-serif";
+    crossings.forEach((c, idx) => {
+      ctx.fillStyle = "#decc02";
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 4.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(15,18,24,0.95)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const lane = idx % 5;
+      const labelX = Math.min(w - pad.r - 34, Math.max(pad.l + 4, c.x + 7));
+      const labelY = Math.min(h - pad.b - 6, Math.max(pad.t + 16, c.y - 10 + lane * 8));
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(c.name, labelX, labelY);
+    });
+
+    // Time ticks.
+    ctx.fillStyle = "#a7adbb";
+    ctx.font = "12px system-ui, sans-serif";
+    const ticks = 8;
+    for (let i = 0; i <= ticks; i++) {
+      const t = traceEnd * i / ticks;
+      ctx.fillText(`${Math.round(t * 1000)}`, xFromTime(t) - 12, h - pad.b + 24);
+    }
+
+    // Amplitude labels, left side.
+    ctx.fillStyle = "#decc02";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText("+1", 34, yFromAmp(1) + 4);
+    ctx.fillText("0", 42, yFromAmp(0) + 4);
+    ctx.fillText("-1", 36, yFromAmp(-1) + 4);
+
+  }
+
+  function drawEnvelopePlot(patch) {
+    const canvas = $("envCanvas");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    const pad = { l: 64, r: 22, t: 22, b: 54 };
+
+    const totalTime = Math.max(
+      patch.duration + patch.aR,
+      patch.duration + patch.pR,
+      patch.aA + patch.aD,
+      patch.pA + patch.pD,
+      0.25
+    ) + 0.04;
+
+    const x = (t) => pad.l + t / totalTime * (w - pad.l - pad.r);
+    const y = (v) => h - pad.b - v / ENV_MAX_VOLTAGE * (h - pad.t - pad.b);
+
+    drawGrid(ctx, w, h, pad, "time (ms)", "voltage (V)");
+
+    // Axis labels and numeric ticks.
+    ctx.fillStyle = "#a7adbb";
+    ctx.font = "12px system-ui, sans-serif";
+    for (let i = 0; i <= 5; i++) {
+      const v = i;
+      ctx.fillText(`${v} V`, 22, y(v) + 4);
+    }
+    const ticks = 6;
+    for (let i = 0; i <= ticks; i++) {
+      const t = totalTime * i / ticks;
+      ctx.fillText(`${Math.round(t * 1000)}`, x(t) - 12, h - pad.b + 22);
+    }
+
+    // Shared gate marker.
+    drawVerticalMarker(ctx, x(patch.duration), pad.t, h - pad.b, "gate off", "#64748b");
+
+    drawADSR(ctx, {
+      A: patch.aA,
+      D: patch.aD,
+      S: patch.aS,
+      R: patch.aR,
+      gate: patch.duration,
+      color: "#decc02",
+      label: "Amp ADSR",
+      rowY: pad.t + 16,
+      x, y
+    });
+
+    drawADSR(ctx, {
+      A: patch.pA,
+      D: patch.pD,
+      S: patch.pS,
+      R: patch.pR,
+      gate: patch.duration,
+      color: "#decc02",
+      label: "Pitch ADSR",
+      rowY: pad.t + 36,
+      x, y
+    });
+  }
+
+  function pitchRangeInTrace(freqTrace, maxIndex) {
+    let minF = Infinity;
+    let maxF = -Infinity;
+
+    for (let i = 0; i <= maxIndex; i++) {
+      const f = freqTrace[i];
+      if (f > 0) {
+        minF = Math.min(minF, f);
+        maxF = Math.max(maxF, f);
+      }
+    }
+
+    if (!Number.isFinite(minF) || !Number.isFinite(maxF)) {
+      minF = 20;
+      maxF = 200;
+    }
+
+    // Slightly expand the range so boundary notes are not missed.
+    return {
+      minF: Math.max(8, minF * 0.985),
+      maxF: Math.min(16000, maxF * 1.015)
+    };
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function midiToName(midi) {
+    const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const pc = ((midi % 12) + 12) % 12;
+    const octave = Math.floor(midi / 12) - 1;
+    return `${names[pc]}${octave}`;
+  }
+
+  function notesInRange(minF, maxF) {
+    const out = [];
+    for (let midi = 0; midi <= 127; midi++) {
+      const freq = midiToFreq(midi);
+      if (freq >= minF && freq <= maxF) {
+        out.push({ midi, freq, name: midiToName(midi) });
+      }
+    }
+    return out;
+  }
+
+  function findNoteCrossings(freqTrace, sampleRate, notes, maxIndex) {
+    const crossings = [];
+
+    for (const note of notes) {
+      for (let i = 1; i <= maxIndex; i++) {
+        const prev = freqTrace[i - 1];
+        const cur = freqTrace[i];
+
+        // Falling-crossing test. This marks every semitone crossed by the kick drop.
+        if (prev >= note.freq && cur < note.freq) {
+          const frac = (prev - note.freq) / Math.max(1e-9, prev - cur);
+          const time = (i - 1 + frac) / sampleRate;
+          crossings.push({ name: note.name, freq: note.freq, time });
+          break;
+        }
+      }
+    }
+
+    return crossings.sort((a, b) => a.time - b.time);
+  }
+
+  function drawADSR(ctx, cfg) {
+    const { A, D, S, R, gate, color, label, rowY, x, y } = cfg;
+    const points = [];
+
+    const end = gate + R;
+    const steps = 420;
+    for (let i = 0; i <= steps; i++) {
+      const t = end * i / steps;
+      const v = adsrValue(t, A, D, S, R, gate) * ENV_MAX_VOLTAGE;
+      points.push([x(t), y(v)]);
+    }
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i++) {
+      const [px, py] = points[i];
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Boundary markers: A, D, S start/end, R.
+    const sustainV = S * ENV_MAX_VOLTAGE;
+    const markers = [
+      { t: A, text: "A" },
+      { t: A + D, text: "D → S" },
+      { t: gate, text: "R" },
+      { t: gate + R, text: "end" }
+    ];
+
+    for (const m of markers) {
+      drawVerticalMarker(ctx, x(m.t), 54, 506, m.text, color);
+    }
+
+    // Segment labels near the curve.
+    ctx.fillStyle = color;
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText(`${label}: peak ${ENV_MAX_VOLTAGE.toFixed(1)} V, sustain ${sustainV.toFixed(2)} V`, 74, rowY);
+
+    ctx.fillStyle = "rgba(255,255,255,0.68)";
+    ctx.font = "11px system-ui, sans-serif";
+    labelSegment(ctx, "Attack", x(0), x(A), y(4.5), color);
+    labelSegment(ctx, "Decay", x(A), x(A + D), y(Math.max(sustainV, 2.7)), color);
+    labelSegment(ctx, "Sustain", x(A + D), x(gate), y(sustainV + 0.18), color);
+    labelSegment(ctx, "Release", x(gate), x(gate + R), y(Math.max(0.35, sustainV * 0.5)), color);
+  }
+
+  function drawVerticalMarker(ctx, px, top, bottom, label, color) {
+    ctx.save();
+    ctx.strokeStyle = color === "#64748b" ? "rgba(100,116,139,0.7)" : color + "99";
+    ctx.setLineDash([4, 5]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px, top);
+    ctx.lineTo(px, bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = color === "#64748b" ? "#94a3b8" : color;
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.fillText(label, px + 4, top + 12);
+    ctx.restore();
+  }
+
+  function labelSegment(ctx, text, x1, x2, yPos, color) {
+    if (Math.abs(x2 - x1) < 28) return;
+    ctx.fillStyle = color;
+    ctx.fillText(text, (x1 + x2) / 2 - 16, yPos);
+  }
+
+  function renderAll() {
+    const patch = getPatch();
+    const sim = simulateKick(patch, 1.25, 44100);
+    const m = metrics(sim, patch);
+    drawWaveform(sim, patch);
+    drawEnvelopePlot(patch);
+
+    $("peakMetric").textContent = m.peak.toFixed(3);
+    $("rmsMetric").textContent = m.rms.toFixed(3);
+    $("bodyMetric").textContent = `${Math.round(m.bodyLength * 1000)} ms`;
+    $("dropMetric").textContent = `${Math.round(m.drop)} Hz`;
+  }
+
+  async function playKick() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state !== "running") await audioCtx.resume();
+
+    const patch = getPatch();
+    const now = audioCtx.currentTime + 0.01;
+    const gate = patch.duration;
+    const stopAt = now + Math.max(gate + patch.aR + 0.08, patch.pA + patch.pD + patch.pR + 0.08);
+
+    const osc = audioCtx.createOscillator();
+    osc.type = patch.waveform;
+
+    const vca = audioCtx.createGain();
+    const master = audioCtx.createGain();
+    const shaper = audioCtx.createWaveShaper();
+
+    shaper.curve = makeDistortionCurve(patch.drive);
+    shaper.oversample = "2x";
+
+    const click = audioCtx.createBufferSource();
+    const clickGain = audioCtx.createGain();
+    const clickBuffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.006), audioCtx.sampleRate);
+    const ch = clickBuffer.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) {
+      ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+    }
+    click.buffer = clickBuffer;
+
+    master.gain.value = patch.gain;
+    vca.gain.setValueAtTime(0.0001, now);
+    scheduleADSR(vca.gain, now, patch.aA, patch.aD, patch.aS, patch.aR, gate, 1);
+
+    osc.frequency.setValueAtTime(patch.baseFreq, now);
+    schedulePitchADSR(osc.frequency, now, patch);
+
+    clickGain.gain.setValueAtTime(patch.clickLevel, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.008);
+
+    osc.connect(shaper);
+    shaper.connect(vca);
+    click.connect(clickGain);
+    clickGain.connect(vca);
+    vca.connect(master);
+    master.connect(audioCtx.destination);
+
+    osc.start(now);
+    click.start(now);
+    osc.stop(stopAt);
+    click.stop(now + 0.012);
+  }
+
+  function scheduleADSR(param, now, A, D, S, R, gate, peak) {
+    const eps = 0.0001;
+    A = Math.max(A, 0.001);
+    D = Math.max(D, 0.001);
+    R = Math.max(R, 0.001);
+
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(eps, now);
+    param.exponentialRampToValueAtTime(Math.max(eps, peak), now + A);
+    param.exponentialRampToValueAtTime(Math.max(eps, S * peak), now + A + D);
+    param.setValueAtTime(Math.max(eps, S * peak), now + gate);
+    param.exponentialRampToValueAtTime(eps, now + gate + R);
+  }
+
+  function schedulePitchADSR(freqParam, now, patch) {
+    const eps = 0.001;
+    const A = Math.max(patch.pA, eps);
+    const D = Math.max(patch.pD, eps);
+    const R = Math.max(patch.pR, eps);
+    const high = patch.baseFreq * Math.pow(2, patch.pitchAmt / 12);
+    const sustain = patch.baseFreq * Math.pow(2, (patch.pitchAmt * patch.pS) / 12);
+
+    freqParam.cancelScheduledValues(now);
+    freqParam.setValueAtTime(Math.max(8, patch.baseFreq), now);
+
+    if (patch.pA <= 0.001) {
+      freqParam.setValueAtTime(high, now);
+    } else {
+      freqParam.exponentialRampToValueAtTime(high, now + A);
+    }
+
+    freqParam.exponentialRampToValueAtTime(Math.max(8, sustain), now + A + D);
+    freqParam.setValueAtTime(Math.max(8, sustain), now + patch.duration);
+    freqParam.exponentialRampToValueAtTime(Math.max(8, patch.baseFreq), now + patch.duration + R);
+  }
+
+  function makeDistortionCurve(drive) {
+    const n = 2048;
+    const curve = new Float32Array(n);
+    const amount = 1 + drive * 40;
+    for (let i = 0; i < n; i++) {
+      const x = i * 2 / n - 1;
+      curve[i] = Math.tanh(x * amount) / Math.tanh(amount);
+    }
+    return curve;
+  }
+
+  function randomizeUsefulKick() {
+    const pick = (min, max, integer = true) => {
+      const v = min + Math.random() * (max - min);
+      return integer ? Math.round(v) : Number(v.toFixed(2));
+    };
+
+    controls.pitchAmt.value = pick(24, 76);
+    controls.pA.value = pick(0, 6);
+    controls.pD.value = pick(35, 180);
+    controls.pS.value = Math.random() < 0.85 ? 0 : Number((Math.random() * 0.15).toFixed(2));
+    controls.pR.value = pick(15, 120);
+    controls.aA.value = pick(0, 5);
+    controls.aD.value = pick(120, 560);
+    controls.aS.value = Math.random() < 0.8 ? 0 : Number((Math.random() * 0.18).toFixed(2));
+    controls.aR.value = pick(40, 280);
+    controls.duration.value = pick(250, 1000);
+
+    controls.baseFreq.value = pick(36, 62);
+    controls.clickLevel.value = Number((Math.random() * 0.22).toFixed(2));
+    controls.drive.value = Number((Math.random() * 0.55).toFixed(2));
+
+    updateLabels();
+    renderAll();
+  }
+
+  Object.values(controls).forEach(el => {
+    el.addEventListener("input", () => {
+      updateLabels();
+      renderAll();
+    });
+  });
+
+  $("playBtn").addEventListener("click", playKick);
+  $("randomBtn").addEventListener("click", randomizeUsefulKick);
+  $("renderBtn").addEventListener("click", renderAll);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && !["INPUT", "SELECT", "BUTTON"].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      playKick();
+    }
+  });
+
+  updateLabels();
+  renderAll();
+})();
+</script>
+</body>
+</html>
