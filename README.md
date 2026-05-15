@@ -1,143 +1,237 @@
-# Kick Synth
+# Modular Kick Synth
 
-A browser-based kick drum synthesizer built with the Web Audio API and HTML Canvas.
+A browser-based modular kick drum synthesizer designed as a compact rack-style patch.
 
-Kick Synth generates short bass drum sounds using a modular-style signal chain:
+The synth runs entirely in the browser using HTML, CSS, JavaScript, Canvas, and the Web Audio API. It does not require a backend, build system, package manager, or external libraries.
+
+## Live Use
+
+Open the HTML file directly in a modern browser, or host it through GitHub Pages.
+
+If deployed to GitHub Pages, the project can be opened at:
 
 ```text
-Pitch ADSR -> VCO -> Saturator -> VCA <- Amp ADSR
+https://YOUR_USERNAME.github.io/YOUR_REPOSITORY_NAME/
 ```
 
-It includes real-time parameter controls, waveform visualization, ADSR envelope plots, pitch-drop note markers, and basic output metrics.
+## Overview
 
-## Features
+This version presents the kick synth as a small modular rack with only the devices needed to build the sound:
 
-- Web Audio kick synthesis
-- VCO waveform selection:
-  - sine
-  - triangle
-  - square
-  - sawtooth
-- Pitch ADSR for fast kick-style frequency drops
-- Amp ADSR for VCA-style amplitude shaping
-- Soft saturation / drive stage
-- Optional noise click transient
-- Real-time waveform rendering
-- ADSR voltage visualization
-- Semitone crossing markers on the pitch curve
-- Output metrics:
-  - peak level
-  - RMS level
-  - body length
-  - pitch drop
-- Random useful kick patch generator
-- Spacebar playback shortcut
+```text
+Gate Source
+  ├──> Pitch Envelope ──> VCO pitch CV
+  └──> Amp Envelope ────> VCA CV
 
-## Demo Controls
+VCO ──> Drive / Click ──> VCA ──> Output ──> Scope
+```
+
+The patch is fixed and pre-wired. The user edits the sound by turning module knobs rather than drawing or moving cables.
+
+## Modules
+
+### Gate
+
+Manual trigger source for the kick patch.
+
+Outputs:
+
+- `GATE OUT` to the pitch envelope
+- `MULT` to the amp envelope
+
+Controls:
+
+- `TRIG` button to fire the kick
+
+### Pitch Env
+
+Envelope generator used as the VCO pitch control voltage.
+
+Controls:
+
+| Control | Description |
+|---|---|
+| Amount | Pitch modulation depth in semitones |
+| Attack | Time to reach maximum pitch |
+| Decay | Time to fall from maximum pitch toward sustain |
+| Sustain | Held pitch envelope level while the gate is active |
+| Release | Time to return toward base pitch after gate-off |
+
+Patch points:
+
+| Jack | Direction | Destination |
+|---|---:|---|
+| Gate | Input | Gate module |
+| CV Out | Output | VCO 1V/OCT input |
 
 ### VCO
 
-| Control | Description |
-|---|---|
-| Wave | Oscillator waveform type |
-| Base freq | Final/root frequency of the kick body |
-| Click | Short noise transient mixed into the start of the sound |
-| Drive | Saturation amount |
+Oscillator used as the main kick body.
 
-### Pitch ADSR
-
-The pitch envelope modulates oscillator frequency in semitones.
+Controls:
 
 | Control | Description |
 |---|---|
-| Amount | Maximum pitch offset in semitones |
-| Attack | Time to reach maximum pitch offset |
-| Decay | Time to fall toward sustain pitch |
-| Sustain | Held pitch envelope level while the gate is active |
-| Release | Time to return to base frequency after gate-off |
+| Wave | Oscillator shape: sine, triangle, square, or sawtooth |
+| Base Freq | Final/root frequency of the kick body |
 
-### Amp ADSR
+Patch points:
 
-The amplitude envelope controls the VCA.
+| Jack | Direction | Destination |
+|---|---:|---|
+| 1V/OCT | Input | Pitch Env CV Out |
+| Out | Output | Drive input |
+
+### Drive
+
+Soft saturation and transient module.
+
+Controls:
 
 | Control | Description |
 |---|---|
-| Attack | Fade-in time |
+| Drive | Tanh saturation amount |
+| Click | Short decaying noise transient mixed into the start of the kick |
+
+Patch points:
+
+| Jack | Direction | Destination |
+|---|---:|---|
+| In | Input | VCO output |
+| Out | Output | VCA input |
+
+### Amp Env
+
+Envelope generator used as the VCA control voltage.
+
+Controls:
+
+| Control | Description |
+|---|---|
+| Attack | Amplitude fade-in time |
 | Decay | Time to fall toward sustain level |
 | Sustain | Held amplitude level while the gate is active |
 | Release | Fade-out time after gate-off |
 
-### Output
+Patch points:
+
+| Jack | Direction | Destination |
+|---|---:|---|
+| Gate | Input | Gate module |
+| CV Out | Output | VCA CV input |
+
+### VCA
+
+Voltage-controlled amplifier for the audio signal.
+
+Controls:
 
 | Control | Description |
 |---|---|
-| Gate | Duration before envelope release begins |
-| Gain | Output level |
-| Play kick | Plays the current patch |
-| Randomize useful kick | Generates a kick-oriented random patch |
-| Re-render plots | Refreshes the waveform and envelope displays |
+| Gate | Gate duration before envelope release |
+| CV Level | Visual meter for the current envelope level |
 
-## Keyboard Shortcuts
+Patch points:
+
+| Jack | Direction | Destination |
+|---|---:|---|
+| In | Input | Drive output |
+| CV | Input | Amp Env CV Out |
+| Out | Output | Output input |
+
+### Output
+
+Master output stage.
+
+Controls:
+
+| Control | Description |
+|---|---|
+| Gain | Final output gain |
+| TRIG | Triggers the kick from the output module |
+
+Patch points:
+
+| Jack | Direction | Destination |
+|---|---:|---|
+| In L | Input | VCA output |
+| Main | Output | Scope audio input |
+
+### Scope
+
+Signal monitor.
+
+Displays:
+
+- Audio waveform
+- Amp CV envelope
+- Pitch CV envelope
+- Peak
+- RMS
+- Body length
+- Pitch drop
+
+The scope updates automatically when a parameter changes. There is no manual render button.
+
+## Controls
+
+Knobs are controlled by vertical dragging:
+
+```text
+Drag up   -> increase value
+Drag down -> decrease value
+```
+
+Buttons:
+
+| Button | Action |
+|---|---|
+| Play Kick | Plays the current kick patch |
+| Randomize Patch | Generates a useful randomized kick patch |
+| TRIG | Triggers the kick from inside the rack |
+
+Keyboard shortcut:
 
 | Key | Action |
 |---|---|
 | Space | Play kick |
 
-The shortcut only triggers when focus is not inside an input, select box, or button.
+The spacebar shortcut is ignored when a form control or button is focused.
 
-## How It Works
+## Visual Design
 
-Kick Synth uses a simple subtractive-style kick architecture:
+The interface uses a rack-style modular layout:
 
-1. A VCO generates the main tone.
-2. A pitch ADSR rapidly bends the oscillator from a higher frequency down to the base frequency.
-3. A waveshaper applies tanh saturation.
-4. A VCA shapes the volume using an amplitude ADSR.
-5. A short optional noise click can be mixed into the attack.
+- Narrow rack modules
+- Front-facing patch cables
+- Sagging rope-like cable curves
+- Plug collars at jack endpoints
+- Oscilloscope-style waveform display
+- Separate envelope/CV monitor
+- No external images or proprietary UI assets
 
-The visual simulation uses an offline-style JavaScript model to draw the waveform, pitch trace, ADSR curves, and metrics. Playback uses the Web Audio API in real time.
+The visual style is inspired by modular synthesizer workflows, but it does not use VCV Rack branding, graphics, or copied assets.
 
-## Running Locally
+## Signal Flow
 
-No build step is required.
-
-1. Save the synth as `index.html`.
-2. Open it in a modern browser.
-3. Click **Play kick** or press **Space**.
-
-For best results, use a browser with Web Audio API support, such as Chrome, Edge, Firefox, or Safari.
-
-## Browser Requirements
-
-Kick Synth uses:
-
-- HTML5
-- CSS custom properties
-- Canvas 2D rendering
-- Web Audio API
-- `OscillatorNode`
-- `GainNode`
-- `WaveShaperNode`
-- `AudioBufferSourceNode`
-
-No external libraries are required.
-
-## Project Structure
-
-This synth is currently implemented as a single self-contained HTML file:
+The audio path is:
 
 ```text
-index.html
-├── CSS interface styling
-├── HTML control layout
-├── Canvas waveform display
-├── Canvas ADSR display
-└── JavaScript synthesis and rendering engine
+VCO -> Drive -> VCA -> Output -> Scope
 ```
 
-## Important Implementation Notes
+The control-voltage path is:
 
-### Pitch envelope
+```text
+Gate -> Pitch Env -> VCO pitch
+Gate -> Amp Env -> VCA level
+```
+
+The pitch envelope bends the oscillator frequency downward to create the kick attack and body. The amp envelope controls the loudness contour.
+
+## Synthesis Details
+
+### Pitch Modulation
 
 Pitch modulation is expressed in semitones and converted to frequency with:
 
@@ -145,68 +239,143 @@ Pitch modulation is expressed in semitones and converted to frequency with:
 frequency = baseFreq * Math.pow(2, semitones / 12)
 ```
 
-This makes pitch drops musically meaningful and allows the waveform view to mark semitone crossings.
+This produces musically meaningful pitch drops.
 
 ### Saturation
 
-Drive is implemented using a tanh waveshaper:
+Drive uses a tanh waveshaper:
 
 ```js
 Math.tanh(x * amount) / Math.tanh(amount)
 ```
 
-This produces soft clipping and adds harmonic density.
+This adds harmonic density and soft clipping.
 
-### Click transient
+### Click Transient
 
-The click is a very short decaying noise burst at the start of the sound. It helps the kick cut through a mix, especially with sine-based patches.
+The click is a short decaying noise burst at the beginning of the sound. It is useful for adding attack and making the kick cut through a mix.
 
-### Visual rendering
+### Envelopes
 
-The synth simulates the current patch into buffers and draws:
+Both pitch and amplitude envelopes use ADSR-style shapes with exponential easing.
 
-- waveform amplitude
-- pitch trace
-- semitone crossings
-- ADSR envelope voltages
-- gate and ADSR boundary markers
+The envelope monitor displays the amp CV and pitch CV without text labels inside the plot area.
 
-The plotted ADSR voltage range is normalized to `0-5 V`, mimicking modular synthesizer control voltage behavior.
+## Output Metrics
 
-## Suggested Patch Ranges
+| Metric | Meaning |
+|---|---|
+| Peak | Maximum absolute sample amplitude |
+| RMS | Root mean square level |
+| Body | Approximate audible body duration |
+| Drop | Approximate initial pitch drop in Hz |
 
-For typical electronic kicks:
+## Running Locally
+
+No build step is required.
+
+1. Save the synth as `index.html`.
+2. Open `index.html` in a modern browser.
+3. Click **Play Kick**, **TRIG**, or press **Space**.
+
+## GitHub Pages Deployment
+
+Use this repository structure:
+
+```text
+repository-root/
+├── index.html
+├── README.md
+└── .nojekyll
+```
+
+Then enable GitHub Pages:
+
+1. Open the repository on GitHub.
+2. Go to **Settings**.
+3. Open **Pages**.
+4. Under **Build and deployment**, select **Deploy from a branch**.
+5. Choose:
+   - Branch: `main`
+   - Folder: `/ root`
+6. Save.
+
+The site will be available at:
+
+```text
+https://YOUR_USERNAME.github.io/YOUR_REPOSITORY_NAME/
+```
+
+## Browser Requirements
+
+The synth uses:
+
+- HTML5
+- CSS custom properties
+- CSS grid layout
+- Canvas 2D rendering
+- Web Audio API
+- `OscillatorNode`
+- `GainNode`
+- `WaveShaperNode`
+- `AudioBufferSourceNode`
+
+Recommended browsers:
+
+- Chrome
+- Edge
+- Firefox
+- Safari
+
+## Suggested Kick Ranges
 
 | Parameter | Suggested Range |
 |---|---|
-| Base freq | 36-62 Hz |
-| Pitch amount | 24-76 st |
-| Pitch decay | 35-180 ms |
-| Amp decay | 120-560 ms |
+| Base Freq | 36-62 Hz |
+| Pitch Amount | 24-76 st |
+| Pitch Decay | 35-180 ms |
+| Amp Decay | 120-560 ms |
 | Click | 0.00-0.22 |
 | Drive | 0.00-0.55 |
 
-Lower base frequencies produce deeper sub kicks. Higher pitch amounts and shorter pitch decays produce harder, punchier attacks.
+Lower base frequencies produce deeper sub kicks. Higher pitch amounts and shorter pitch decays produce harder attacks.
 
-## Limitations
+## Current Limitations
 
-- The synth does not export audio files.
-- The rendered waveform is a simulation, not a captured recording of the live Web Audio graph.
-- The random click uses noise, so repeated playback can vary slightly.
-- There is no preset save/load system yet.
-- There is no MIDI input support.
+- No WAV export
+- No MIDI input
+- No preset save/load
+- Fixed patch routing
+- No draggable cables
+- Scope is a simulated render of the current patch, not a live capture from the Web Audio output
+- Random click noise varies between triggers
 
 ## Possible Future Improvements
 
 - WAV export
-- Preset management
-- MIDI trigger input
+- Preset browser
+- MIDI trigger support
 - Velocity sensitivity
-- Filter stage
-- Compressor or limiter
-- More click/transient models
-- Dedicated oscilloscope mode
-- Dark/light theme toggle
+- Drag-and-drop cable patching
+- Filter module
+- Compressor or limiter module
+- Additional transient models
+- Module collapse or zoom mode
+- Mobile-specific layout
+
+## File
+
+Main application file:
+
+```text
+index.html
+```
+
+Optional documentation file:
+
+```text
+README.md
+```
 
 ## License
 
