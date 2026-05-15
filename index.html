@@ -1,419 +1,656 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Kick Synth</title>
-  <style>
-    :root {
-      --bg: #111318;
-      --panel: #181b22;
-      --panel2: #20242d;
-      --text: #e7e9ee;
-      --muted: #a7adbb;
-      --accent: #decc02;
-      --accent2: #decc02;
-      --grid: rgba(255,255,255,0.08);
-    }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modular Kick Synth</title>
+<style>
+  :root {
+    --bg: #101116;
+    --rack: #242833;
+    --rail: #0b0c10;
+    --screw: #6f7480;
+    --panel: #d7d2c5;
+    --panel-dark: #2e333d;
+    --ink: #16181f;
+    --muted: #5f6470;
+    --yellow: #decc02;
+    --orange: #db7a23;
+    --blue: #3383c8;
+    --red: #c54242;
+    --green: #3f9d62;
+    --cable: #decc02;
+  }
 
-    * { box-sizing: border-box; }
+  * { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #1c2130 0, var(--bg) 55%);
-      color: var(--text);
-      font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at top left, rgba(222,204,2,0.08), transparent 30%),
+      linear-gradient(180deg, #171922, var(--bg));
+    color: #f0f2f5;
+    font: 13px/1.35 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
 
-    header {
-      padding: 22px 24px 10px;
-      max-width: 1280px;
-      margin: 0 auto;
-    }
+  header {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px 18px 8px;
+  }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
 
-    .subtitle {
-      color: var(--muted);
-      max-width: 950px;
-    }
+  .subtitle {
+    color: #aeb4c0;
+    margin-top: 4px;
+  }
 
-    main {
-      max-width: 1600px;
-      margin: 0 auto;
-      padding: 14px 24px 28px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
+  main {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 12px 18px 28px;
+  }
 
-    .panel {
-      background: color-mix(in srgb, var(--panel) 92%, transparent);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
-    }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
 
-    .panel h2 {
-      margin: 0 0 12px;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: #cbd5e1;
+  button, select {
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 9px;
+    background: #12141b;
+    color: #f1f5f9;
+    padding: 9px 12px;
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  button:hover {
+    border-color: rgba(222,204,2,0.75);
+    background: #171a22;
+  }
+
+  .hint {
+    color: #aeb4c0;
+  }
+
+  .rack {
+    position: relative;
+    display: grid;
+    grid-template-columns: 105px 128px 143px 143px 128px 143px 128px minmax(520px, 1fr);
+    gap: 6px;
+    align-items: stretch;
+    min-height: 620px;
+    background:
+      linear-gradient(180deg, var(--rail) 0 18px, transparent 18px calc(100% - 18px), var(--rail) calc(100% - 18px)),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 18px),
+      var(--rack);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px;
+    padding: 28px 10px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.42);
+    overflow: hidden;
+  }
+
+  .module {
+    position: relative;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,0.18), transparent 7%, transparent 93%, rgba(0,0,0,0.18)),
+      var(--panel);
+    color: var(--ink);
+    border: 1px solid rgba(0,0,0,0.48);
+    border-radius: 4px;
+    min-height: 560px;
+    padding: 12px 10px 14px;
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,0.35),
+      0 8px 18px rgba(0,0,0,0.28);
+  }
+
+  .module.dark {
+    background:
+      linear-gradient(90deg, rgba(255,255,255,0.08), transparent 8%, transparent 92%, rgba(0,0,0,0.26)),
+      var(--panel-dark);
+    color: #eef2f6;
+  }
+
+  .screw {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 35%, #c4c7ce 0 15%, var(--screw) 16% 70%, #2c3038 71%);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45);
+  }
+
+  .screw.tl { top: 6px; left: 6px; }
+  .screw.tr { top: 6px; right: 6px; }
+  .screw.bl { bottom: 6px; left: 6px; }
+  .screw.br { bottom: 6px; right: 6px; }
+
+  .module-title {
+    text-align: center;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    font-size: 13px;
+    padding: 6px 0 10px;
+    border-bottom: 2px solid rgba(0,0,0,0.25);
+    margin-bottom: 14px;
+  }
+
+  .dark .module-title {
+    border-bottom-color: rgba(255,255,255,0.22);
+  }
+
+  .brand {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    margin-top: -7px;
+    margin-bottom: 12px;
+  }
+
+  .dark .brand { color: #aeb4c0; }
+
+  .control {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 5px;
+    margin: 13px 0;
+  }
+
+  .control label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .read {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .dark .read { color: #c7ccd4; }
+
+  .knob {
+    --angle: -135deg;
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, #5a606b 0 9%, transparent 10%),
+      radial-gradient(circle, #272b33 0 54%, #0c0d12 55% 74%, #3c424d 75%);
+    border: 2px solid rgba(0,0,0,0.65);
+    box-shadow:
+      inset -4px -5px 8px rgba(0,0,0,0.55),
+      inset 3px 3px 7px rgba(255,255,255,0.18),
+      0 3px 8px rgba(0,0,0,0.32);
+    cursor: ns-resize;
+  }
+
+  .knob::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 4px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--yellow);
+    transform-origin: 50% 20px;
+    transform: translateX(-50%) rotate(var(--angle));
+    box-shadow: 0 0 5px rgba(222,204,2,0.65);
+  }
+
+  .small-knob {
+    width: 38px;
+    height: 38px;
+  }
+
+  .jack-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+
+  .jack-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .jack {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #050507 0 23%, #c5c8ce 24% 38%, #2a2e36 39% 63%, #090a0d 64%);
+    border: 1px solid rgba(0,0,0,0.7);
+    box-shadow:
+      inset 0 0 6px rgba(0,0,0,0.9),
+      0 2px 5px rgba(0,0,0,0.35);
+  }
+
+  .jack.in { outline: 2px solid rgba(51,131,200,0.55); }
+  .jack.out { outline: 2px solid rgba(222,204,2,0.55); }
+
+  .divider {
+    height: 2px;
+    background: rgba(0,0,0,0.22);
+    margin: 14px 0;
+  }
+
+  .dark .divider { background: rgba(255,255,255,0.16); }
+
+  .cv-meter {
+    height: 120px;
+    width: 22px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.55);
+    background: #171a20;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 9px rgba(0,0,0,0.8);
+  }
+
+  .cv-meter span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 45%;
+    background: linear-gradient(180deg, #fff06a, var(--yellow));
+  }
+
+  .scope {
+    background: #08090c;
+    border: 2px solid rgba(0,0,0,0.6);
+    border-radius: 7px;
+    padding: 8px;
+    min-width: 0;
+  }
+
+  canvas {
+    width: 100%;
+    display: block;
+    background:
+      linear-gradient(rgba(222,204,2,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(222,204,2,0.08) 1px, transparent 1px),
+      #050608;
+    background-size: 28px 28px;
+    border-radius: 4px;
+  }
+
+  #scopeCanvas { height: 240px; }
+  #envCanvas { height: 190px; }
+  #patchCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .module {
+    z-index: 5;
+  }
+
+  .jack {
+    z-index: 25;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .metric {
+    border: 1px solid rgba(255,255,255,0.11);
+    background: rgba(255,255,255,0.045);
+    border-radius: 8px;
+    padding: 8px;
+  }
+
+  .metric b {
+    display: block;
+    color: #f8fafc;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .metric span {
+    color: #b7bfca;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .select-control {
+    width: 120px;
+    padding: 7px;
+    background: #171a20;
+    color: #eef2f6;
+    border-color: rgba(0,0,0,0.45);
+  }
+
+  .module-footer {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 24px;
+    text-align: center;
+    color: inherit;
+    opacity: 0.65;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 800;
+  }
+
+  .scope-title {
+    color: #decc02;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    margin-bottom: 7px;
+  }
+
+  @media (max-width: 1200px) {
+    .rack {
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      overflow: auto;
     }
 
     .module {
-      background: var(--panel2);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+      min-height: 540px;
     }
 
-    .patch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 12px;
-      align-items: start;
+    .scope-module {
+      grid-column: 1 / -1;
     }
-
-    .patch-grid .module {
-      margin-bottom: 0;
-    }
-
-    .module-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 9px;
-      color: #dbeafe;
-      font-weight: 700;
-    }
-
-    .module-title small {
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .control {
-      display: grid;
-      grid-template-columns: 140px 1fr 70px;
-      gap: 10px;
-      align-items: center;
-      margin: 8px 0;
-    }
-
-    .control label {
-      color: #d4d8e2;
-    }
-
-    .control output {
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-
-    select, button {
-      background: #0f1218;
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 9px;
-      padding: 9px 10px;
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 700;
-      transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
-    }
-
-    button:hover {
-      border-color: rgba(222,204,2,0.70);
-      background: #111827;
-    }
-
-    button:active { transform: translateY(1px); }
-
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .row button { flex: 1; min-width: 120px; }
-
-    .signal {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      color: var(--muted);
-      margin: 10px 0 2px;
-      font-size: 13px;
-    }
-
-    .chip {
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.045);
-      border-radius: 999px;
-      padding: 4px 8px;
-      color: #e2e8f0;
-    }
-
-    .arrow { color: #64748b; }
-
-    .plots {
-      display: grid;
-      grid-template-rows: auto auto;
-      gap: 14px;
-    }
-
-    canvas {
-      width: 100%;
-      display: block;
-      background: #0f1218;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-    }
-
-    #waveCanvas { height: 620px; }
-    #envCanvas { height: 500px; }
-
-    .legend {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 7px;
-    }
-
-    .legend span::before {
-      content: "";
-      display: inline-block;
-      width: 12px;
-      height: 3px;
-      border-radius: 3px;
-      vertical-align: middle;
-      margin-right: 6px;
-      background: var(--accent);
-    }
-
-    .legend .pink::before { background: var(--accent2); }
-    .legend .dash::before {
-      background: repeating-linear-gradient(90deg, #64748b 0 4px, transparent 4px 7px);
-    }
-
-    .hint {
-      color: var(--muted);
-      font-size: 13px;
-      margin: 8px 0 0;
-    }
-
-    .readout {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .metric {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 10px;
-      padding: 8px;
-      min-width: 0;
-    }
-
-    .metric b {
-      display: block;
-      color: #f8fafc;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .metric span {
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
-    }
-
-    .kbd {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: #e2e8f0;
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 6px;
-      padding: 1px 5px;
-    }
-  </style>
+  }
+</style>
 </head>
 <body>
-  <header>
-    <h1>Kick Synth</h1>
-  </header>
+<header>
+  <h1>Modular Kick Synth</h1>
+  <div class="subtitle">A compact rack-style kick patch: gate source, pitch envelope, oscillator, drive, VCA, amplitude envelope, output, and scope.</div>
+</header>
 
-  <main>
-    <section class="panel">
-      <h2>Patch</h2>
+<main>
+  <div class="toolbar">
+    <button id="playBtn">Play Kick</button>
+    <button id="randomBtn">Randomize Patch</button>
+    <span class="hint">Shortcut: Spacebar plays the current patch.</span>
+  </div>
 
-      <div class="signal">
-        <span class="chip">Pitch ADSR</span><span class="arrow">→</span>
-        <span class="chip">VCO</span><span class="arrow">→</span>
-        <span class="chip">Saturator</span><span class="arrow">→</span>
-        <span class="chip">VCA</span><span class="arrow">←</span>
-        <span class="chip">Amp ADSR</span>
+  <section class="rack" id="rack">
+    <canvas id="patchCanvas"></canvas>
+
+
+    <div class="module" data-module="gate">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">GATE</div>
+      <div class="brand">TRIGGER SOURCE</div>
+
+      <div class="control">
+        <button id="gateTrigBtn">TRIG</button>
+        <div class="read">manual pulse</div>
       </div>
 
-      <div class="patch-grid">
-      <div class="module">
-        <div class="module-title">VCO <small>sound source</small></div>
-        <div class="control">
-          <label for="waveform">Wave</label>
-          <select id="waveform">
-            <option value="sine" selected>sine</option>
-            <option value="triangle">triangle</option>
-            <option value="square">square</option>
-            <option value="sawtooth">sawtooth</option>
-          </select>
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="baseFreq">Base freq</label>
-          <input id="baseFreq" type="range" min="25" max="80" step="1" value="34">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="clickLevel">Click</label>
-          <input id="clickLevel" type="range" min="0" max="0.45" step="0.01" value="0">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="drive">Drive</label>
-          <input id="drive" type="range" min="0" max="1" step="0.01" value="0.18">
-          <output></output>
-        </div>
+      <div class="divider"></div>
+
+      <div class="jack-row">
+        <div class="jack-wrap">GATE OUT<div class="jack out" id="jack-gate-out-a"></div></div>
       </div>
 
-      <div class="module">
-        <div class="module-title">Pitch ADSR <small>VCO modulation voltage</small></div>
-        <div class="control">
-          <label for="pitchAmt">Amount</label>
-          <input id="pitchAmt" type="range" min="0" max="96" step="1" value="31">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="pA">Attack</label>
-          <input id="pA" type="range" min="0" max="40" step="1" value="0">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="pD">Decay</label>
-          <input id="pD" type="range" min="10" max="350" step="1" value="31">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="pS">Sustain</label>
-          <input id="pS" type="range" min="0" max="1" step="0.01" value="0">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="pR">Release</label>
-          <input id="pR" type="range" min="5" max="350" step="1" value="30">
-          <output></output>
-        </div>
+      <div class="jack-row">
+        <div class="jack-wrap">MULT<div class="jack out" id="jack-gate-out-b"></div></div>
       </div>
 
-      <div class="module">
-        <div class="module-title">Amp ADSR <small>VCA control voltage</small></div>
-        <div class="control">
-          <label for="aA">Attack</label>
-          <input id="aA" type="range" min="0" max="40" step="1" value="1">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="aD">Decay</label>
-          <input id="aD" type="range" min="20" max="900" step="1" value="614">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="aS">Sustain</label>
-          <input id="aS" type="range" min="0" max="1" step="0.01" value="0">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="aR">Release</label>
-          <input id="aR" type="range" min="5" max="700" step="1" value="5">
-          <output></output>
-        </div>
+      <div class="module-footer">ONE SHOT</div>
+    </div>
+
+    <div class="module" data-module="pitchEnv">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">PITCH ENV</div>
+      <div class="brand">CV GENERATOR</div>
+
+      <div class="control">
+        <label>Amount</label>
+        <div class="knob" data-param="pitchAmt"></div>
+        <div class="read" id="pitchAmtRead"></div>
+      </div>
+      <div class="control">
+        <label>Attack</label>
+        <div class="knob small-knob" data-param="pA"></div>
+        <div class="read" id="pARead"></div>
+      </div>
+      <div class="control">
+        <label>Decay</label>
+        <div class="knob" data-param="pD"></div>
+        <div class="read" id="pDRead"></div>
+      </div>
+      <div class="control">
+        <label>Sustain</label>
+        <div class="knob small-knob" data-param="pS"></div>
+        <div class="read" id="pSRead"></div>
+      </div>
+      <div class="control">
+        <label>Release</label>
+        <div class="knob small-knob" data-param="pR"></div>
+        <div class="read" id="pRRead"></div>
       </div>
 
-      <div class="module">
-        <div class="module-title">Output <small>monitor</small></div>
-        <div class="control">
-          <label for="duration">Gate</label>
-          <input id="duration" type="range" min="30" max="1000" step="1" value="1000">
-          <output></output>
-        </div>
-        <div class="control">
-          <label for="gain">Gain</label>
-          <input id="gain" type="range" min="0" max="0.9" step="0.01" value="0.55">
-          <output></output>
-        </div>
-        <div class="row">
-          <button id="playBtn">Play kick</button>
-          <button id="randomBtn">Randomize useful kick</button>
-          <button id="renderBtn">Re-render plots</button>
-        </div>
+      <div class="divider"></div>
+      <div class="jack-row">
+        <div class="jack-wrap">GATE<div class="jack in" id="jack-gate-pitch"></div></div>
+        <div class="jack-wrap">CV OUT<div class="jack out" id="jack-pitch-out"></div></div>
       </div>
-      </div>
-    </section>
+      <div class="module-footer">EXP ADSR</div>
+    </div>
 
-    <section class="panel plots">
-      <div>
-        <h2>Waveform</h2>
-        <canvas id="waveCanvas" width="1500" height="700"></canvas>
-        <div class="legend">
-          <span>Waveform</span>
-          <span class="pink">Semitone crossings</span>
-        </div>
-        <div class="readout">
-          <div class="metric"><b>Peak</b><span id="peakMetric">—</span></div>
-          <div class="metric"><b>RMS</b><span id="rmsMetric">—</span></div>
-          <div class="metric"><b>Body length</b><span id="bodyMetric">—</span></div>
-          <div class="metric"><b>Pitch drop</b><span id="dropMetric">—</span></div>
-        </div>
+    <div class="module" data-module="vco">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">VCO</div>
+      <div class="brand">AUDIO SOURCE</div>
+
+      <div class="control">
+        <label>Wave</label>
+        <select class="select-control" id="waveform">
+          <option value="sine">SINE</option>
+          <option value="triangle">TRIANGLE</option>
+          <option value="square">SQUARE</option>
+          <option value="sawtooth">SAW</option>
+        </select>
+        <div class="read">audio</div>
       </div>
 
-      <div>
-        <h2>ADSR Voltages</h2>
-        <canvas id="envCanvas" width="1500" height="560"></canvas>
-        <div class="legend">
-          <span>Amplitude ADSR / VCA CV</span>
-          <span class="pink">Pitch ADSR / VCO CV</span>
-          <span class="dash">Gate, A/D/S/R boundaries</span>
-        </div>
+      <div class="control">
+        <label>Base Freq</label>
+        <div class="knob" data-param="baseFreq"></div>
+        <div class="read" id="baseFreqRead"></div>
       </div>
 
-      
-    </section>
-  </main>
+      <div class="divider"></div>
+      <div class="jack-row">
+        <div class="jack-wrap">1V/OCT<div class="jack in" id="jack-vco-cv"></div></div>
+        <div class="jack-wrap">OUT<div class="jack out" id="jack-vco-out"></div></div>
+      </div>
+      <div class="module-footer">OSCILLATOR</div>
+    </div>
+
+    <div class="module" data-module="drive">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">DRIVE</div>
+      <div class="brand">SOFT SATURATOR</div>
+
+      <div class="control">
+        <label>Drive</label>
+        <div class="knob" data-param="drive"></div>
+        <div class="read" id="driveRead"></div>
+      </div>
+
+      <div class="control">
+        <label>Click</label>
+        <div class="knob" data-param="clickLevel"></div>
+        <div class="read" id="clickLevelRead"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="jack-row">
+        <div class="jack-wrap">IN<div class="jack in" id="jack-drive-in"></div></div>
+        <div class="jack-wrap">OUT<div class="jack out" id="jack-drive-out"></div></div>
+      </div>
+      <div class="module-footer">TANH SHAPER</div>
+    </div>
+
+    <div class="module" data-module="ampEnv">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">AMP ENV</div>
+      <div class="brand">VCA CV</div>
+
+      <div class="control">
+        <label>Attack</label>
+        <div class="knob small-knob" data-param="aA"></div>
+        <div class="read" id="aARead"></div>
+      </div>
+      <div class="control">
+        <label>Decay</label>
+        <div class="knob" data-param="aD"></div>
+        <div class="read" id="aDRead"></div>
+      </div>
+      <div class="control">
+        <label>Sustain</label>
+        <div class="knob small-knob" data-param="aS"></div>
+        <div class="read" id="aSRead"></div>
+      </div>
+      <div class="control">
+        <label>Release</label>
+        <div class="knob small-knob" data-param="aR"></div>
+        <div class="read" id="aRRead"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="jack-row">
+        <div class="jack-wrap">GATE<div class="jack in" id="jack-gate-amp"></div></div>
+        <div class="jack-wrap">CV OUT<div class="jack out" id="jack-ampenv-out"></div></div>
+      </div>
+      <div class="module-footer">EXP ADSR</div>
+    </div>
+
+    <div class="module" data-module="vca">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">VCA</div>
+      <div class="brand">AMPLIFIER</div>
+
+      <div class="control">
+        <label>Gate</label>
+        <div class="knob" data-param="duration"></div>
+        <div class="read" id="durationRead"></div>
+      </div>
+
+      <div class="control">
+        <label>CV Level</label>
+        <div class="cv-meter"><span id="cvMeter"></span></div>
+        <div class="read">0-5 V</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="jack-row">
+        <div class="jack-wrap">IN<div class="jack in" id="jack-vca-in"></div></div>
+        <div class="jack-wrap">CV<div class="jack in" id="jack-vca-cv"></div></div>
+        <div class="jack-wrap">OUT<div class="jack out" id="jack-vca-out"></div></div>
+      </div>
+      <div class="module-footer">LINEAR VCA</div>
+    </div>
+
+    <div class="module" data-module="out">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">OUTPUT</div>
+      <div class="brand">MASTER</div>
+
+      <div class="control">
+        <label>Gain</label>
+        <div class="knob" data-param="gain"></div>
+        <div class="read" id="gainRead"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="jack-row">
+        <div class="jack-wrap">IN L<div class="jack in" id="jack-out-in"></div></div>
+        <div class="jack-wrap">MAIN<div class="jack out" id="jack-main-out"></div></div>
+      </div>
+
+      <div class="control">
+        <button id="modulePlayBtn">TRIG</button>
+      </div>
+
+      <div class="module-footer">AUDIO OUT</div>
+    </div>
+
+    <div class="module dark scope-module" data-module="scope">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="module-title">SCOPE</div>
+      <div class="brand">SIGNAL MONITOR</div>
+
+
+      <div class="jack-row">
+        <div class="jack-wrap">AUDIO IN<div class="jack in" id="jack-scope-in"></div></div>
+      </div>
+
+      <div class="scope">
+        <div class="scope-title">AUDIO WAVEFORM</div>
+        <canvas id="scopeCanvas" width="760" height="260"></canvas>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="scope">
+        <div class="scope-title">AMP CV + PITCH CV</div>
+        <canvas id="envCanvas" width="760" height="210"></canvas>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><b>Peak</b><span id="peakMetric">-</span></div>
+        <div class="metric"><b>RMS</b><span id="rmsMetric">-</span></div>
+        <div class="metric"><b>Body</b><span id="bodyMetric">-</span></div>
+        <div class="metric"><b>Drop</b><span id="dropMetric">-</span></div>
+      </div>
+    </div>
+  </section>
+</main>
 
 <script>
 (() => {
@@ -421,64 +658,133 @@
 
   const $ = (id) => document.getElementById(id);
 
-  const controls = {
-    waveform: $("waveform"),
-    baseFreq: $("baseFreq"),
-    clickLevel: $("clickLevel"),
-    drive: $("drive"),
-    pitchAmt: $("pitchAmt"),
-    pA: $("pA"),
-    pD: $("pD"),
-    pS: $("pS"),
-    pR: $("pR"),
-    aA: $("aA"),
-    aD: $("aD"),
-    aS: $("aS"),
-    aR: $("aR"),
-    duration: $("duration"),
-    gain: $("gain")
+  const params = {
+    pitchAmt: { value: 31, min: 0, max: 96, unit: "st", decimals: 0 },
+    pA: { value: 0, min: 0, max: 40, unit: "ms", decimals: 0 },
+    pD: { value: 31, min: 10, max: 350, unit: "ms", decimals: 0 },
+    pS: { value: 0, min: 0, max: 1, unit: "", decimals: 2 },
+    pR: { value: 30, min: 5, max: 350, unit: "ms", decimals: 0 },
+
+    baseFreq: { value: 34, min: 25, max: 80, unit: "Hz", decimals: 0 },
+    drive: { value: 0.18, min: 0, max: 1, unit: "", decimals: 2 },
+    clickLevel: { value: 0, min: 0, max: 0.45, unit: "", decimals: 2 },
+
+    aA: { value: 1, min: 0, max: 40, unit: "ms", decimals: 0 },
+    aD: { value: 614, min: 20, max: 900, unit: "ms", decimals: 0 },
+    aS: { value: 0, min: 0, max: 1, unit: "", decimals: 2 },
+    aR: { value: 5, min: 5, max: 700, unit: "ms", decimals: 0 },
+
+    duration: { value: 1000, min: 30, max: 1000, unit: "ms", decimals: 0 },
+    gain: { value: 0.55, min: 0, max: 0.9, unit: "", decimals: 2 }
   };
 
   let audioCtx = null;
-  const ENV_MAX_VOLTAGE = 5;
+  let lastSim = null;
+  let animation = 0;
 
-  function getPatch(overrides = {}) {
-    const num = (key) => Number(controls[key].value);
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function getPatch() {
+    const ms = (key) => params[key].value / 1000;
     return {
-      waveform: controls.waveform.value,
-      baseFreq: num("baseFreq"),
-      clickLevel: num("clickLevel"),
-      drive: num("drive"),
-      pitchAmt: num("pitchAmt"),
-      pA: num("pA") / 1000,
-      pD: num("pD") / 1000,
-      pS: num("pS"),
-      pR: num("pR") / 1000,
-      aA: num("aA") / 1000,
-      aD: num("aD") / 1000,
-      aS: num("aS"),
-      aR: num("aR") / 1000,
-      duration: num("duration") / 1000,
-      gain: num("gain"),
-      ...overrides
+      waveform: $("waveform").value,
+      baseFreq: params.baseFreq.value,
+      clickLevel: params.clickLevel.value,
+      drive: params.drive.value,
+      pitchAmt: params.pitchAmt.value,
+      pA: ms("pA"),
+      pD: ms("pD"),
+      pS: params.pS.value,
+      pR: ms("pR"),
+      aA: ms("aA"),
+      aD: ms("aD"),
+      aS: params.aS.value,
+      aR: ms("aR"),
+      duration: ms("duration"),
+      gain: params.gain.value
     };
   }
 
-  function formatControl(key, value) {
-    if (key === "waveform") return "";
-    if (["baseFreq"].includes(key)) return `${Number(value).toFixed(0)} Hz`;
-    if (["clickLevel", "drive", "gain", "pS", "aS"].includes(key)) return Number(value).toFixed(2);
-    if (key === "pitchAmt") return `${Number(value).toFixed(0)} st`;
-    return `${Number(value).toFixed(0)} ms`;
+  function valueToAngle(key) {
+    const p = params[key];
+    const u = (p.value - p.min) / (p.max - p.min);
+    return -135 + u * 270;
   }
 
-  function updateLabels() {
-    document.querySelectorAll(".control").forEach(row => {
-      const input = row.querySelector("input, select");
-      const out = row.querySelector("output");
-      if (!input || !out) return;
-      out.value = formatControl(input.id, input.value);
+  function updateUI() {
+    for (const [key, p] of Object.entries(params)) {
+      const knob = document.querySelector(`[data-param="${key}"]`);
+      if (knob) knob.style.setProperty("--angle", `${valueToAngle(key)}deg`);
+
+      const read = $(`${key}Read`);
+      if (read) {
+        const v = p.value.toFixed(p.decimals);
+        read.textContent = p.unit ? `${v} ${p.unit}` : v;
+      }
+    }
+
+    const patch = getPatch();
+    const ampNow = adsrValue(Math.min(0.12, patch.duration), patch.aA, patch.aD, patch.aS, patch.aR, patch.duration);
+    $("cvMeter").style.height = `${Math.round(ampNow * 100)}%`;
+  }
+
+  function setupKnobs() {
+    document.querySelectorAll(".knob").forEach(knob => {
+      const key = knob.dataset.param;
+      let startY = 0;
+      let startValue = 0;
+      let dragging = false;
+
+      const begin = (clientY) => {
+        dragging = true;
+        startY = clientY;
+        startValue = params[key].value;
+        document.body.style.userSelect = "none";
+      };
+
+      const move = (clientY) => {
+        if (!dragging) return;
+        const p = params[key];
+        const range = p.max - p.min;
+        const delta = (startY - clientY) * range / 220;
+        const step = p.decimals === 0 ? 1 : 0.01;
+        p.value = clamp(Math.round((startValue + delta) / step) * step, p.min, p.max);
+        updateUI();
+        renderAll();
+      };
+
+      knob.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        begin(e.clientY);
+      });
+
+      window.addEventListener("mousemove", (e) => move(e.clientY));
+      window.addEventListener("mouseup", () => {
+        dragging = false;
+        document.body.style.userSelect = "";
+      });
+
+      knob.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        begin(e.touches[0].clientY);
+      }, { passive: false });
+
+      window.addEventListener("touchmove", (e) => {
+        if (dragging) move(e.touches[0].clientY);
+      }, { passive: false });
+
+      window.addEventListener("touchend", () => {
+        dragging = false;
+        document.body.style.userSelect = "";
+      });
     });
+  }
+
+  function easeOutExp(u) {
+    u = clamp(u, 0, 1);
+    return 1 - Math.pow(2, -8 * u);
   }
 
   function adsrValue(t, A, D, S, R, gate) {
@@ -495,16 +801,10 @@
     }
     if (t < gate) return S;
 
-    const releaseStart = gate;
-    const startVal = adsrValue(Math.min(releaseStart, gate - 1e-6), A, D, S, R, 999);
-    const u = (t - releaseStart) / R;
+    const startVal = adsrValue(Math.min(gate, gate - 1e-6), A, D, S, R, 999);
+    const u = (t - gate) / R;
     if (u >= 1) return 0;
     return startVal * (1 - easeOutExp(u));
-  }
-
-  function easeOutExp(u) {
-    u = Math.min(1, Math.max(0, u));
-    return 1 - Math.pow(2, -8 * u);
   }
 
   function oscSample(phase, type) {
@@ -533,12 +833,11 @@
 
     for (let i = 0; i < n; i++) {
       const t = i / sampleRate;
-
       const aEnv = adsrValue(t, patch.aA, patch.aD, patch.aS, patch.aR, patch.duration);
       const pEnv = adsrValue(t, patch.pA, patch.pD, patch.pS, patch.pR, patch.duration);
 
       const semis = patch.pitchAmt * pEnv;
-      const f = Math.max(12, Math.min(1500, patch.baseFreq * Math.pow(2, semis / 12)));
+      const f = clamp(patch.baseFreq * Math.pow(2, semis / 12), 12, 1500);
       phase += 2 * Math.PI * f / sampleRate;
 
       let x = oscSample(phase, patch.waveform);
@@ -561,418 +860,368 @@
   }
 
   function metrics(sim, patch) {
-    const data = sim.data;
-    let peak = 0, sumSq = 0;
-    for (const x of data) {
+    let peak = 0;
+    let sumSq = 0;
+
+    for (const x of sim.data) {
       const ax = Math.abs(x);
       if (ax > peak) peak = ax;
       sumSq += x * x;
     }
-    const rms = Math.sqrt(sumSq / data.length);
 
-    let lastAudible = 0;
+    const rms = Math.sqrt(sumSq / sim.data.length);
     const threshold = Math.max(0.002, peak * 0.08);
-    for (let i = 0; i < data.length; i++) {
-      if (Math.abs(data[i]) > threshold) lastAudible = i;
+    let lastAudible = 0;
+
+    for (let i = 0; i < sim.data.length; i++) {
+      if (Math.abs(sim.data[i]) > threshold) lastAudible = i;
     }
-    const bodyLength = lastAudible / sim.sampleRate;
 
     const first30 = sim.freqTrace.slice(0, Math.floor(0.03 * sim.sampleRate));
     const drop = Math.max(...first30) - patch.baseFreq;
 
-    return { peak, rms, bodyLength, drop };
-  }
-
-  function drawGrid(ctx, w, h, pad, xLabel, yLabel) {
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#0f1218";
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = "rgba(255,255,255,0.08)";
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 8; i++) {
-      const x = pad.l + i * (w - pad.l - pad.r) / 8;
-      ctx.beginPath();
-      ctx.moveTo(x, pad.t);
-      ctx.lineTo(x, h - pad.b);
-      ctx.stroke();
-    }
-    for (let i = 0; i <= 6; i++) {
-      const y = pad.t + i * (h - pad.t - pad.b) / 6;
-      ctx.beginPath();
-      ctx.moveTo(pad.l, y);
-      ctx.lineTo(w - pad.r, y);
-      ctx.stroke();
-    }
-
-    ctx.strokeStyle = "rgba(255,255,255,0.38)";
-    ctx.beginPath();
-    ctx.moveTo(pad.l, pad.t);
-    ctx.lineTo(pad.l, h - pad.b);
-    ctx.lineTo(w - pad.r, h - pad.b);
-    ctx.stroke();
-
-    ctx.fillStyle = "#a7adbb";
-    ctx.font = "12px system-ui, sans-serif";
-    ctx.fillText(xLabel, pad.l, h - 12);
-
-    ctx.save();
-    ctx.translate(14, h - pad.b);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText(yLabel, 0, 0);
-    ctx.restore();
-  }
-
-  function drawWaveform(sim, patch) {
-    const canvas = $("waveCanvas");
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width, h = canvas.height;
-    const pad = { l: 70, r: 70, t: 42, b: 58 };
-
-    const traceEnd = Math.max(
-      patch.duration + patch.aR,
-      patch.duration + patch.pR,
-      patch.aA + patch.aD + patch.aR,
-      0.25
-    ) + 0.04;
-
-    const maxIndex = Math.min(sim.data.length - 1, Math.floor(traceEnd * sim.sampleRate));
-
-    drawGrid(ctx, w, h, pad, "time (ms)", "amplitude / pitch");
-
-    const midY = pad.t + (h - pad.t - pad.b) / 2;
-    ctx.strokeStyle = "rgba(255,255,255,0.16)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(pad.l, midY);
-    ctx.lineTo(w - pad.r, midY);
-    ctx.stroke();
-
-    const xFromTime = (t) => pad.l + t / traceEnd * (w - pad.l - pad.r);
-    const yFromAmp = (a) => pad.t + (1 - (a + 1) / 2) * (h - pad.t - pad.b);
-
-    // Pitch Y axis uses log2 frequency so every semitone is equally spaced.
-    const minMax = pitchRangeInTrace(sim.freqTrace, maxIndex);
-    const notes = notesInRange(minMax.minF, minMax.maxF);
-    const minNoteFreq = notes.length ? notes[0].freq : minMax.minF;
-    const maxNoteFreq = notes.length ? notes[notes.length - 1].freq : minMax.maxF;
-    const logMin = Math.log2(minNoteFreq);
-    const logMax = Math.log2(maxNoteFreq);
-    const yFromFreq = (f) => {
-      const u = (Math.log2(f) - logMin) / Math.max(1e-9, logMax - logMin);
-      return h - pad.b - u * (h - pad.t - pad.b);
+    return {
+      peak,
+      rms,
+      bodyLength: lastAudible / sim.sampleRate,
+      drop
     };
-
-    // Draw horizontal semitone guides on the pitch axis.
-    ctx.font = "11px system-ui, sans-serif";
-    for (const note of notes) {
-      const py = yFromFreq(note.freq);
-      ctx.strokeStyle = note.name.startsWith("C") || note.name.startsWith("F")
-        ? "rgba(255,255,255,0.12)"
-        : "rgba(255,255,255,0.055)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(pad.l, py);
-      ctx.lineTo(w - pad.r, py);
-      ctx.stroke();
-
-      if (note.name.startsWith("C") || note.name.startsWith("F")) {
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillText(note.name, w - pad.r + 8, py + 4);
-      }
-    }
-
-    // Waveform, intentionally drawn as the background signal.
-    const data = sim.data;
-    const visibleSamples = maxIndex + 1;
-    const samplesPerPixel = Math.max(1, Math.floor(visibleSamples / (w - pad.l - pad.r)));
-
-    ctx.strokeStyle = "rgba(222,204,2,0.48)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-
-    for (let x = 0; x < w - pad.l - pad.r; x++) {
-      const start = x * samplesPerPixel;
-      const end = Math.min(visibleSamples, start + samplesPerPixel);
-      let min = 1, max = -1;
-      for (let i = start; i < end; i++) {
-        if (data[i] < min) min = data[i];
-        if (data[i] > max) max = data[i];
-      }
-      const px = pad.l + x;
-      const y1 = yFromAmp(max);
-      const y2 = yFromAmp(min);
-      if (x === 0) ctx.moveTo(px, y1);
-      ctx.lineTo(px, y1);
-      ctx.lineTo(px, y2);
-    }
-    ctx.stroke();
-
-    // Compute semitone crossings. Their y position now follows pitch, not waveform amplitude.
-    const crossings = findNoteCrossings(sim.freqTrace, sim.sampleRate, notes, maxIndex).map(c => ({
-      ...c,
-      x: xFromTime(c.time),
-      y: yFromFreq(c.freq)
-    }));
-
-    // Connect the note-crossing points with linear line segments.
-    if (crossings.length > 1) {
-      ctx.strokeStyle = "rgba(222,204,2,0.95)";
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      crossings.forEach((c, i) => {
-        if (i === 0) ctx.moveTo(c.x, c.y);
-        else ctx.lineTo(c.x, c.y);
-      });
-      ctx.stroke();
-    }
-
-    // Draw point markers and labels. Labels are staggered horizontally/vertically to reduce overlap.
-    ctx.font = "12px system-ui, sans-serif";
-    crossings.forEach((c, idx) => {
-      ctx.fillStyle = "#decc02";
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, 4.0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "rgba(15,18,24,0.95)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      const lane = idx % 5;
-      const labelX = Math.min(w - pad.r - 34, Math.max(pad.l + 4, c.x + 7));
-      const labelY = Math.min(h - pad.b - 6, Math.max(pad.t + 16, c.y - 10 + lane * 8));
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillText(c.name, labelX, labelY);
-    });
-
-    // Time ticks.
-    ctx.fillStyle = "#a7adbb";
-    ctx.font = "12px system-ui, sans-serif";
-    const ticks = 8;
-    for (let i = 0; i <= ticks; i++) {
-      const t = traceEnd * i / ticks;
-      ctx.fillText(`${Math.round(t * 1000)}`, xFromTime(t) - 12, h - pad.b + 24);
-    }
-
-    // Amplitude labels, left side.
-    ctx.fillStyle = "#decc02";
-    ctx.font = "12px system-ui, sans-serif";
-    ctx.fillText("+1", 34, yFromAmp(1) + 4);
-    ctx.fillText("0", 42, yFromAmp(0) + 4);
-    ctx.fillText("-1", 36, yFromAmp(-1) + 4);
-
   }
 
-  function drawEnvelopePlot(patch) {
+  function drawScope(sim, patch) {
+    const canvas = $("scopeCanvas");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    drawScopeGrid(ctx, w, h);
+
+    const traceEnd = Math.min(1.15, Math.max(patch.duration + patch.aR + 0.04, 0.2));
+    const maxIndex = Math.min(sim.data.length - 1, Math.floor(traceEnd * sim.sampleRate));
+    const mid = h / 2;
+
+    ctx.strokeStyle = "rgba(222,204,2,0.95)";
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+
+    const samplesPerPixel = Math.max(1, Math.floor(maxIndex / w));
+    for (let x = 0; x < w; x++) {
+      const start = x * samplesPerPixel;
+      const end = Math.min(maxIndex, start + samplesPerPixel);
+      let min = 1;
+      let max = -1;
+
+      for (let i = start; i < end; i++) {
+        if (sim.data[i] < min) min = sim.data[i];
+        if (sim.data[i] > max) max = sim.data[i];
+      }
+
+      const y1 = mid - max * (h * 0.42);
+      const y2 = mid - min * (h * 0.42);
+      if (x === 0) ctx.moveTo(x, y1);
+      ctx.lineTo(x, y1);
+      ctx.lineTo(x, y2);
+    }
+
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255,255,255,0.25)";
+    ctx.beginPath();
+    ctx.moveTo(0, mid);
+    ctx.lineTo(w, mid);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.fillText(`${Math.round(traceEnd * 1000)} ms`, w - 70, h - 12);
+  }
+
+  function drawEnv(sim, patch) {
     const canvas = $("envCanvas");
     const ctx = canvas.getContext("2d");
-    const w = canvas.width, h = canvas.height;
-    const pad = { l: 64, r: 22, t: 22, b: 54 };
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
 
-    const totalTime = Math.max(
-      patch.duration + patch.aR,
-      patch.duration + patch.pR,
-      patch.aA + patch.aD,
-      patch.pA + patch.pD,
-      0.25
-    ) + 0.04;
+    drawScopeGrid(ctx, w, h);
 
-    const x = (t) => pad.l + t / totalTime * (w - pad.l - pad.r);
-    const y = (v) => h - pad.b - v / ENV_MAX_VOLTAGE * (h - pad.t - pad.b);
+    const total = Math.max(patch.duration + patch.aR, patch.duration + patch.pR, patch.aA + patch.aD, patch.pA + patch.pD, 0.25) + 0.04;
 
-    drawGrid(ctx, w, h, pad, "time (ms)", "voltage (V)");
+    const plot = (arr, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
 
-    // Axis labels and numeric ticks.
-    ctx.fillStyle = "#a7adbb";
-    ctx.font = "12px system-ui, sans-serif";
-    for (let i = 0; i <= 5; i++) {
-      const v = i;
-      ctx.fillText(`${v} V`, 22, y(v) + 4);
-    }
-    const ticks = 6;
-    for (let i = 0; i <= ticks; i++) {
-      const t = totalTime * i / ticks;
-      ctx.fillText(`${Math.round(t * 1000)}`, x(t) - 12, h - pad.b + 22);
-    }
-
-    // Shared gate marker.
-    drawVerticalMarker(ctx, x(patch.duration), pad.t, h - pad.b, "gate off", "#64748b");
-
-    drawADSR(ctx, {
-      A: patch.aA,
-      D: patch.aD,
-      S: patch.aS,
-      R: patch.aR,
-      gate: patch.duration,
-      color: "#decc02",
-      label: "Amp ADSR",
-      rowY: pad.t + 16,
-      x, y
-    });
-
-    drawADSR(ctx, {
-      A: patch.pA,
-      D: patch.pD,
-      S: patch.pS,
-      R: patch.pR,
-      gate: patch.duration,
-      color: "#decc02",
-      label: "Pitch ADSR",
-      rowY: pad.t + 36,
-      x, y
-    });
-  }
-
-  function pitchRangeInTrace(freqTrace, maxIndex) {
-    let minF = Infinity;
-    let maxF = -Infinity;
-
-    for (let i = 0; i <= maxIndex; i++) {
-      const f = freqTrace[i];
-      if (f > 0) {
-        minF = Math.min(minF, f);
-        maxF = Math.max(maxF, f);
+      for (let x = 0; x < w; x++) {
+        const t = x / w * total;
+        const i = Math.min(arr.length - 1, Math.floor(t * sim.sampleRate));
+        const y = h - 14 - arr[i] * (h - 28);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
-    }
 
-    if (!Number.isFinite(minF) || !Number.isFinite(maxF)) {
-      minF = 20;
-      maxF = 200;
-    }
-
-    // Slightly expand the range so boundary notes are not missed.
-    return {
-      minF: Math.max(8, minF * 0.985),
-      maxF: Math.min(16000, maxF * 1.015)
+      ctx.stroke();
     };
-  }
 
-  function midiToFreq(midi) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
+    plot(sim.ampEnv, "rgba(222,204,2,0.95)");
+    plot(sim.pitchEnv, "rgba(51,131,200,0.95)");
 
-  function midiToName(midi) {
-    const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    const pc = ((midi % 12) + 12) % 12;
-    const octave = Math.floor(midi / 12) - 1;
-    return `${names[pc]}${octave}`;
-  }
-
-  function notesInRange(minF, maxF) {
-    const out = [];
-    for (let midi = 0; midi <= 127; midi++) {
-      const freq = midiToFreq(midi);
-      if (freq >= minF && freq <= maxF) {
-        out.push({ midi, freq, name: midiToName(midi) });
-      }
-    }
-    return out;
-  }
-
-  function findNoteCrossings(freqTrace, sampleRate, notes, maxIndex) {
-    const crossings = [];
-
-    for (const note of notes) {
-      for (let i = 1; i <= maxIndex; i++) {
-        const prev = freqTrace[i - 1];
-        const cur = freqTrace[i];
-
-        // Falling-crossing test. This marks every semitone crossed by the kick drop.
-        if (prev >= note.freq && cur < note.freq) {
-          const frac = (prev - note.freq) / Math.max(1e-9, prev - cur);
-          const time = (i - 1 + frac) / sampleRate;
-          crossings.push({ name: note.name, freq: note.freq, time });
-          break;
-        }
-      }
-    }
-
-    return crossings.sort((a, b) => a.time - b.time);
-  }
-
-  function drawADSR(ctx, cfg) {
-    const { A, D, S, R, gate, color, label, rowY, x, y } = cfg;
-    const points = [];
-
-    const end = gate + R;
-    const steps = 420;
-    for (let i = 0; i <= steps; i++) {
-      const t = end * i / steps;
-      const v = adsrValue(t, A, D, S, R, gate) * ENV_MAX_VOLTAGE;
-      points.push([x(t), y(v)]);
-    }
-
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.4;
+    const gateX = patch.duration / total * w;
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    for (let i = 0; i < points.length; i++) {
-      const [px, py] = points[i];
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-
-    // Boundary markers: A, D, S start/end, R.
-    const sustainV = S * ENV_MAX_VOLTAGE;
-    const markers = [
-      { t: A, text: "A" },
-      { t: A + D, text: "D → S" },
-      { t: gate, text: "R" },
-      { t: gate + R, text: "end" }
-    ];
-
-    for (const m of markers) {
-      drawVerticalMarker(ctx, x(m.t), 54, 506, m.text, color);
-    }
-
-    // Segment labels near the curve.
-    ctx.fillStyle = color;
-    ctx.font = "12px system-ui, sans-serif";
-    ctx.fillText(`${label}: peak ${ENV_MAX_VOLTAGE.toFixed(1)} V, sustain ${sustainV.toFixed(2)} V`, 74, rowY);
-
-    ctx.fillStyle = "rgba(255,255,255,0.68)";
-    ctx.font = "11px system-ui, sans-serif";
-    labelSegment(ctx, "Attack", x(0), x(A), y(4.5), color);
-    labelSegment(ctx, "Decay", x(A), x(A + D), y(Math.max(sustainV, 2.7)), color);
-    labelSegment(ctx, "Sustain", x(A + D), x(gate), y(sustainV + 0.18), color);
-    labelSegment(ctx, "Release", x(gate), x(gate + R), y(Math.max(0.35, sustainV * 0.5)), color);
-  }
-
-  function drawVerticalMarker(ctx, px, top, bottom, label, color) {
-    ctx.save();
-    ctx.strokeStyle = color === "#64748b" ? "rgba(100,116,139,0.7)" : color + "99";
-    ctx.setLineDash([4, 5]);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(px, top);
-    ctx.lineTo(px, bottom);
+    ctx.moveTo(gateX, 0);
+    ctx.lineTo(gateX, h);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = color === "#64748b" ? "#94a3b8" : color;
-    ctx.font = "11px system-ui, sans-serif";
-    ctx.fillText(label, px + 4, top + 12);
-    ctx.restore();
+
   }
 
-  function labelSegment(ctx, text, x1, x2, yPos, color) {
-    if (Math.abs(x2 - x1) < 28) return;
-    ctx.fillStyle = color;
-    ctx.fillText(text, (x1 + x2) / 2 - 16, yPos);
+  function drawScopeGrid(ctx, w, h) {
+    ctx.fillStyle = "#050608";
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(222,204,2,0.10)";
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x <= w; x += 28) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+
+    for (let y = 0; y <= h; y += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }
+
+  function drawPatchCables() {
+    const rack = $("rack");
+    const canvas = $("patchCanvas");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = rack.getBoundingClientRect();
+
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    canvas.style.width = `${rect.width}px`;
+    canvas.style.height = `${rect.height}px`;
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const center = (id) => {
+      const el = $(id);
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - rect.left + r.width / 2,
+        y: r.top - rect.top + r.height / 2
+      };
+    };
+
+    function drawCablePath(ctx, a, b, sag, sidePull) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const nx = dist ? -dy / dist : 0;
+      const ny = dist ? dx / dist : 0;
+
+      /*
+        The cable is drawn as two cubic Bezier segments meeting at a low midpoint.
+        This makes the patch cord hang like a loose rope instead of taking the
+        shortest smooth path between jacks.
+      */
+      const mid = {
+        x: (a.x + b.x) / 2 + nx * sidePull,
+        y: Math.max(a.y, b.y) + sag
+      };
+
+      const c1 = {
+        x: a.x + dx * 0.12 + nx * sidePull * 0.18,
+        y: a.y + sag * 0.18
+      };
+
+      const c2 = {
+        x: mid.x - dx * 0.10,
+        y: mid.y
+      };
+
+      const c3 = {
+        x: mid.x + dx * 0.10,
+        y: mid.y
+      };
+
+      const c4 = {
+        x: b.x - dx * 0.12 + nx * sidePull * 0.18,
+        y: b.y + sag * 0.18
+      };
+
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, mid.x, mid.y);
+      ctx.bezierCurveTo(c3.x, c3.y, c4.x, c4.y, b.x, b.y);
+    }
+
+    const cable = (from, to, color, sag = 120, sidePull = 0) => {
+      const a = center(from);
+      const b = center(to);
+
+      // Soft contact shadow, making the cable read as being above the panels.
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 7;
+      ctx.strokeStyle = "rgba(0,0,0,0.45)";
+      ctx.lineWidth = 13;
+      drawCablePath(ctx, a, b, sag, sidePull);
+      ctx.stroke();
+      ctx.restore();
+
+      // Dark rubber undercoat.
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(14,15,18,0.96)";
+      ctx.lineWidth = 10;
+      drawCablePath(ctx, a, b, sag, sidePull);
+      ctx.stroke();
+      ctx.restore();
+
+      // Main cable color.
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 7;
+      drawCablePath(ctx, a, b, sag, sidePull);
+      ctx.stroke();
+
+      // Top highlight, slightly thinner and offset upward.
+      ctx.globalAlpha = 0.36;
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 1.8;
+      ctx.translate(0, -2);
+      drawCablePath(ctx, a, b, sag, sidePull);
+      ctx.stroke();
+      ctx.restore();
+
+      // Metal plug collars drawn on top of the cable at both jack ends.
+      for (const p of [a, b]) {
+        ctx.save();
+        ctx.fillStyle = "rgba(210,214,222,0.92)";
+        ctx.strokeStyle = "rgba(0,0,0,0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(16,17,22,0.95)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
+    const shortCable = (from, to, color, lift = 42) => {
+      const a = center(from);
+      const b = center(to);
+      const dx = b.x - a.x;
+      const midX = (a.x + b.x) / 2;
+      const topY = Math.min(a.y, b.y) - lift;
+
+      const path = () => {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.bezierCurveTo(a.x + dx * 0.20, topY, midX - dx * 0.12, topY, midX, topY);
+        ctx.bezierCurveTo(midX + dx * 0.12, topY, b.x - dx * 0.20, topY, b.x, b.y);
+      };
+
+      const stroke = (width, strokeStyle, shadow = false) => {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (shadow) {
+          ctx.shadowColor = "rgba(0,0,0,0.65)";
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 5;
+        }
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = width;
+        path();
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      stroke(12, "rgba(0,0,0,0.42)", true);
+      stroke(9, "rgba(14,15,18,0.96)");
+      stroke(6, color);
+
+      ctx.save();
+      ctx.globalAlpha = 0.36;
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 1.6;
+      ctx.translate(0, -2);
+      path();
+      ctx.stroke();
+      ctx.restore();
+
+      for (const p of [a, b]) {
+        ctx.save();
+        ctx.fillStyle = "rgba(210,214,222,0.92)";
+        ctx.strokeStyle = "rgba(0,0,0,0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 7.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(16,17,22,0.95)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
+    cable("jack-gate-out-a", "jack-gate-pitch", "rgba(197,66,66,0.98)", 118, -22);
+    cable("jack-gate-out-b", "jack-gate-amp", "rgba(197,66,66,0.98)", 168, 28);
+    cable("jack-pitch-out", "jack-vco-cv", "rgba(51,131,200,0.98)", 112, -16);
+    cable("jack-vco-out", "jack-drive-in", "rgba(222,204,2,0.98)", 138, 22);
+    cable("jack-drive-out", "jack-vca-in", "rgba(222,204,2,0.98)", 158, -10);
+    cable("jack-ampenv-out", "jack-vca-cv", "rgba(63,157,98,0.98)", 124, 24);
+    cable("jack-vca-out", "jack-out-in", "rgba(222,204,2,0.98)", 146, 18);
+    shortCable("jack-main-out", "jack-scope-in", "rgba(222,204,2,0.98)", 36);
   }
 
   function renderAll() {
     const patch = getPatch();
     const sim = simulateKick(patch, 1.25, 44100);
+    lastSim = sim;
+
     const m = metrics(sim, patch);
-    drawWaveform(sim, patch);
-    drawEnvelopePlot(patch);
+    drawScope(sim, patch);
+    drawEnv(sim, patch);
 
     $("peakMetric").textContent = m.peak.toFixed(3);
     $("rmsMetric").textContent = m.rms.toFixed(3);
     $("bodyMetric").textContent = `${Math.round(m.bodyLength * 1000)} ms`;
     $("dropMetric").textContent = `${Math.round(m.drop)} Hz`;
+
+    if (!animation) {
+      animation = requestAnimationFrame(() => {
+        animation = 0;
+        drawPatchCables();
+      });
+    }
   }
 
   async function playKick() {
@@ -998,12 +1247,15 @@
     const clickGain = audioCtx.createGain();
     const clickBuffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.006), audioCtx.sampleRate);
     const ch = clickBuffer.getChannelData(0);
+
     for (let i = 0; i < ch.length; i++) {
       ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
     }
+
     click.buffer = clickBuffer;
 
     master.gain.value = patch.gain;
+
     vca.gain.setValueAtTime(0.0001, now);
     scheduleADSR(vca.gain, now, patch.aA, patch.aD, patch.aS, patch.aR, gate, 1);
 
@@ -1066,48 +1318,46 @@
     const n = 2048;
     const curve = new Float32Array(n);
     const amount = 1 + drive * 40;
+
     for (let i = 0; i < n; i++) {
       const x = i * 2 / n - 1;
       curve[i] = Math.tanh(x * amount) / Math.tanh(amount);
     }
+
     return curve;
   }
 
-  function randomizeUsefulKick() {
+  function randomizePatch() {
     const pick = (min, max, integer = true) => {
       const v = min + Math.random() * (max - min);
       return integer ? Math.round(v) : Number(v.toFixed(2));
     };
 
-    controls.pitchAmt.value = pick(24, 76);
-    controls.pA.value = pick(0, 6);
-    controls.pD.value = pick(35, 180);
-    controls.pS.value = Math.random() < 0.85 ? 0 : Number((Math.random() * 0.15).toFixed(2));
-    controls.pR.value = pick(15, 120);
-    controls.aA.value = pick(0, 5);
-    controls.aD.value = pick(120, 560);
-    controls.aS.value = Math.random() < 0.8 ? 0 : Number((Math.random() * 0.18).toFixed(2));
-    controls.aR.value = pick(40, 280);
-    controls.duration.value = pick(250, 1000);
+    params.pitchAmt.value = pick(24, 76);
+    params.pA.value = pick(0, 6);
+    params.pD.value = pick(35, 180);
+    params.pS.value = Math.random() < 0.85 ? 0 : Number((Math.random() * 0.15).toFixed(2));
+    params.pR.value = pick(15, 120);
 
-    controls.baseFreq.value = pick(36, 62);
-    controls.clickLevel.value = Number((Math.random() * 0.22).toFixed(2));
-    controls.drive.value = Number((Math.random() * 0.55).toFixed(2));
+    params.aA.value = pick(0, 5);
+    params.aD.value = pick(120, 560);
+    params.aS.value = Math.random() < 0.8 ? 0 : Number((Math.random() * 0.18).toFixed(2));
+    params.aR.value = pick(40, 280);
+    params.duration.value = pick(250, 1000);
 
-    updateLabels();
+    params.baseFreq.value = pick(36, 62);
+    params.clickLevel.value = Number((Math.random() * 0.22).toFixed(2));
+    params.drive.value = Number((Math.random() * 0.55).toFixed(2));
+
+    updateUI();
     renderAll();
   }
 
-  Object.values(controls).forEach(el => {
-    el.addEventListener("input", () => {
-      updateLabels();
-      renderAll();
-    });
-  });
-
   $("playBtn").addEventListener("click", playKick);
-  $("randomBtn").addEventListener("click", randomizeUsefulKick);
-  $("renderBtn").addEventListener("click", renderAll);
+  $("modulePlayBtn").addEventListener("click", playKick);
+  $("gateTrigBtn").addEventListener("click", playKick);
+  $("randomBtn").addEventListener("click", randomizePatch);
+  $("waveform").addEventListener("input", renderAll);
 
   window.addEventListener("keydown", (e) => {
     if (e.code === "Space" && !["INPUT", "SELECT", "BUTTON"].includes(document.activeElement.tagName)) {
@@ -1116,7 +1366,12 @@
     }
   });
 
-  updateLabels();
+  window.addEventListener("resize", () => {
+    drawPatchCables();
+  });
+
+  setupKnobs();
+  updateUI();
   renderAll();
 })();
 </script>
